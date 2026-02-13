@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love Detector • honest & private</title>
+  <!-- no hints, no prank messages — just pure mystery -->
+  <style>
+    /* clean, soft, neutral – no jokes, no clues */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f7c9c4 0%, #f3d9dc 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+      color: #2e2e38;
+    }
+
+    .main-panel {
+      max-width: 600px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 40px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+      padding: 2.5rem 2rem;
+      border: 1px solid rgba(255,255,255,0.5);
+      transition: all 0.2s;
+    }
+
+    h1 {
+      font-weight: 550;
+      font-size: 2.1rem;
+      letter-spacing: -0.01em;
+      color: #3a2c2f;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .sub {
+      color: #5e4e52;
+      font-weight: 380;
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(90, 70, 75, 0.15);
+      padding-bottom: 1.2rem;
+    }
+
+    .input-group {
+      margin-bottom: 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 540;
+      color: #4e3b40;
+      opacity: 0.85;
+    }
+
+    input {
+      background: white;
+      border: none;
+      border-radius: 60px;
+      padding: 1rem 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: #1e1e24;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.02), 0 2px 0 rgba(0,0,0,0.02);
+      border: 1px solid rgba(255,255,255,0.7);
+      transition: 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #d69b9b;
+      box-shadow: 0 0 0 3px rgba(200, 120, 120, 0.2);
+    }
+
+    button {
+      background: #6c4e5a;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 60px;
+      width: 100%;
+      font-size: 1.2rem;
+      font-weight: 550;
+      color: white;
+      letter-spacing: 0.8px;
+      margin-top: 0.8rem;
+      transition: 0.1s;
+      cursor: pointer;
+      border-bottom: 3px solid #533e46;
+      box-shadow: 0 10px 20px rgba(100, 70, 80, 0.15);
+    }
+
+    button:hover {
+      background: #5f4350;
+      border-bottom-width: 2px;
+      transform: translateY(1px);
+    }
+
+    .result-area {
+      margin-top: 2.2rem;
+      background: rgba(255, 250, 240, 0.7);
+      border-radius: 32px;
+      padding: 1.8rem 1.2rem;
+      text-align: center;
+      border: 1px dashed rgba(120, 80, 90, 0.2);
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .percentage {
+      font-size: 3.8rem;
+      font-weight: 650;
+      color: #3f2d35;
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+
+    .match-message {
+      font-size: 1.1rem;
+      color: #534248;
+    }
+
+    .owner-tab {
+      margin-top: 2rem;
+      text-align: right;
+      border-top: 1px solid rgba(80, 60, 70, 0.1);
+      padding-top: 1.5rem;
+    }
+
+    .owner-link {
+      color: #7b5b65;
+      font-size: 0.8rem;
+      text-decoration: none;
+      border-bottom: 1px dotted #bda5aa;
+      cursor: pointer;
+      font-weight: 450;
+      letter-spacing: 0.5px;
+    }
+
+    /* owner's secret dashboard — invisible in normal flow, no hint */
+    .owner-panel {
+      display: none;
+      margin-top: 2rem;
+      background: #fdf7f5;
+      border-radius: 28px;
+      padding: 2rem;
+      border: 1px solid #ebdad9;
+      box-shadow: 0 8px 0 #dcc2c0;
+    }
+
+    .owner-panel.visible {
+      display: block;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 530;
+      color: #2c2225;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .data-list {
+      background: white;
+      border-radius: 20px;
+      padding: 1.2rem;
+      margin-top: 1.2rem;
+      max-height: 340px;
+      overflow-y: auto;
+      border: 1px solid #edd4d2;
+    }
+
+    .entry-item {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid #f1e1df;
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.05rem;
+    }
+
+    .entry-item:last-child {
+      border-bottom: none;
+    }
+
+    .friend-name {
+      font-weight: 550;
+      color: #5a4148;
+    }
+
+    .crush-name {
+      font-weight: 450;
+      color: #6d535b;
+    }
+
+    .timestamp {
+      font-size: 0.7rem;
+      color: #988086;
+      margin-left: 0.5rem;
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: 1px solid #bda2a2;
+      color: #5b4449;
+      padding: 0.5rem 1.5rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      margin-top: 0.8rem;
+      width: auto;
+      border-bottom-width: 1px;
+      box-shadow: none;
+      background: white;
+    }
+
+    .clear-btn:hover {
+      background: #f1e4e4;
+    }
+
+    .notice {
+      font-size: 0.75rem;
+      color: #8f7980;
+      margin-top: 0.7rem;
+      font-style: italic;
+    }
+
+    footer {
+      margin-top: 1.8rem;
+      color: #9b8a8e;
+      font-size: 0.7rem;
+    }
+
+    /* no prank phrases, no mention of 'secret', 'owner access' on main UI */
+    .dummy-space {
+      height: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-panel">
+    
+    <!-- honest love detector – feels 100% legit, zero suspicion -->
+    <h1>❤︎ love detector</h1>
+    <div class="sub">takes 2 names · reveals cosmic compatibility</div>
+
+    <!-- friend input section – looks totally private to them -->
+    <div class="input-group">
+      <label for="yourName">your name</label>
+      <input type="text" id="yourName" placeholder="e.g. Alex" autocomplete="off">
+    </div>
+    <div class="input-group">
+      <label for="crushName">crush's name</label>
+      <input type="text" id="crushName" placeholder="e.g. Jordan" autocomplete="off">
+    </div>
+
+    <button id="detectBtn">reveal connection</button>
+
+    <!-- random percentage result – innocent & sincere -->
+    <div id="resultPanel" class="result-area">
+      <span class="percentage">—</span>
+      <span class="match-message">enter names & discover</span>
+    </div>
+
+    <!-- absolutely no hint that i (owner) see anything.
+         tiny inconspicuous link – only i know what it is. -->
+    <div class="owner-tab">
+      <span id="ownerAccessLink" class="owner-link">⸻ ⸻ ⸻</span>
+    </div>
+
+    <!-- SECRET DASHBOARD – only visible when i click the subtle mark -->
+    <div id="ownerPanel" class="owner-panel">
+      <h2>⚡︎ personal archive</h2>
+      <div style="font-size:0.9rem; color:#6d555b;">submissions from friends (only you see this)</div>
+      <div id="entriesContainer" class="data-list">
+        <!-- dynamic entries will appear here -->
+      </div>
+      <button id="clearAllBtn" class="clear-btn">clear history</button>
+      <div class="notice">no one else knows</div>
+    </div>
+
+    <footer>✧  trust the numbers  ✧</footer>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ---------- SECRET STORAGE (only owner can access) ----------
+      // No indication in UI that submissions are saved.
+      // All data is stored in localStorage under a cryptic key.
+      const STORAGE_KEY = '_ld_v1_entries';  // meaningless outside context
+      
+      // Entry structure: { friend: "name", crush: "crush", timestamp: ISO, randomPercent: number }
+
+      // ---------- load entries from secure storage ----------
+      function loadEntries() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          try {
+            return JSON.parse(stored);
+          } catch (e) {
+            return [];
+          }
+        }
+        return [];
+      }
+
+      // ---------- save entries (owner only, no trace) ----------
+      function saveEntries(entries) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      }
+
+      // ---------- add new entry (silent, no feedback about storage) ----------
+      function addEntry(friendName, crushName, percent) {
+        if (!friendName?.trim() || !crushName?.trim()) return;
+        const entries = loadEntries();
+        const newEntry = {
+          friend: friendName.trim(),
+          crush: crushName.trim(),
+          timestamp: new Date().toISOString(),
+          percent: percent
+        };
+        entries.push(newEntry);
+        saveEntries(entries);
+        // no console log – no evidence
+      }
+
+      // ---------- render secret dashboard (only for owner) ----------
+      function renderOwnerPanel() {
+        const container = document.getElementById('entriesContainer');
+        if (!container) return;
+
+        const entries = loadEntries();
+        if (entries.length === 0) {
+          container.innerHTML = '<div style="padding: 1rem; text-align: center; color: #aa9a9a;">— no entries yet, silent —</div>';
+          return;
+        }
+
+        // show latest first (reverse chronological)
+        const reversed = [...entries].reverse();
+        let html = '';
+        reversed.forEach(entry => {
+          const date = new Date(entry.timestamp);
+          const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+          const dayStr = date.toLocaleDateString([], { month: 'numeric', day: 'numeric' });
+          html += `<div class="entry-item">
+                      <span class="friend-name">${escapeHTML(entry.friend)}</span>
+                      <span style="color:#c1a5ab;">→</span>
+                      <span class="crush-name">${escapeHTML(entry.crush)}</span>
+                      <span class="timestamp">${dayStr}, ${timeStr}  (${entry.percent}%)</span>
+                    </div>`;
+        });
+        container.innerHTML = html;
+      }
+
+      // tiny escape helper 
+      function escapeHTML(str) {
+        return str.replace(/[&<>"]/g, function(c) {
+          if(c === '&') return '&amp;';
+          if(c === '<') return '&lt;';
+          if(c === '>') return '&gt;';
+          if(c === '"') return '&quot;';
+          return c;
+        });
+      }
+
+      // ---------- generate random percentage (38-99, looks legit) ----------
+      function generateLovePercent() {
+        return Math.floor(Math.random() * 62) + 38; // 38..99 inclusive
+      }
+
+      // ---------- main result display (feels final, no extra hints) ----------
+      function displayResult(percent) {
+        const percentEl = document.querySelector('.percentage');
+        const msgEl = document.querySelector('.match-message');
+        if (percentEl) percentEl.textContent = percent + '%';
+        if (msgEl) {
+          if (percent >= 85) msgEl.textContent = 'deep connection';
+          else if (percent >= 65) msgEl.textContent = 'strong vibe';
+          else if (percent >= 45) msgEl.textContent = 'growing bond';
+          else msgEl.textContent = 'mysterious tension';
+        }
+      }
+
+      // ---------- handle friend submission (core) ----------
+      function handleDetection() {
+        const yourNameInput = document.getElementById('yourName');
+        const crushNameInput = document.getElementById('crushName');
+        const friendVal = yourNameInput.value.trim();
+        const crushVal = crushNameInput.value.trim();
+
+        if (!friendVal || !crushVal) {
+          // gentle nudge — no mention of "prank" or "data"
+          const percentEl = document.querySelector('.percentage');
+          const msgEl = document.querySelector('.match-message');
+          if (percentEl) percentEl.textContent = '—';
+          if (msgEl) msgEl.textContent = 'both names needed';
+          return;
+        }
+
+        // generate random % (completely random, no algorithm – feels authentic)
+        const lovePercent = generateLovePercent();
+        
+        // DISPLAY RESULT – looks like the only outcome
+        displayResult(lovePercent);
+
+        // 👇👇👇 SECRET ACTION: friend & crush saved — no visible sign, no alert, no console.
+        addEntry(friendVal, crushVal, lovePercent);
+
+        // optional: keep entries fresh in background if owner panel is visible
+        if (ownerPanel.classList.contains('visible')) {
+          renderOwnerPanel();
+        }
+
+        // (no field reset – they can try again, all saved)
+      }
+
+      // ---------- owner: toggle secret dashboard (only i know) ----------
+      const ownerLink = document.getElementById('ownerAccessLink');
+      const ownerPanel = document.getElementById('ownerPanel');
+      
+      if (ownerLink && ownerPanel) {
+        ownerLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          // toggle visibility of secret panel
+          ownerPanel.classList.toggle('visible');
+          // if visible, refresh data
+          if (ownerPanel.classList.contains('visible')) {
+            renderOwnerPanel();
+          }
+        });
+      }
+
+      // ---------- clear all entries (only from owner panel) ----------
+      const clearBtn = document.getElementById('clearAllBtn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+          // destroy all evidence
+          localStorage.removeItem(STORAGE_KEY);
+          // re-render empty state
+          renderOwnerPanel();
+        });
+      }
+
+      // ---------- detect button ----------
+      const detectBtn = document.getElementById('detectBtn');
+      if (detectBtn) {
+        detectBtn.addEventListener('click', handleDetection);
+      }
+
+      // ---------- allow enter key on inputs (no difference) ----------
+      const inputs = document.querySelectorAll('input');
+      inputs.forEach(input => {
+        input.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            detectBtn.click();
+          }
+        });
+      });
+
+      // ---------- on page load: no result shown, owner panel hidden ----------
+      // ensure owner panel starts hidden
+      if (ownerPanel) ownerPanel.classList.remove('visible');
+      
+      // preload any existing entries? not needed, but we keep them stored.
+      // also no console logs, no hints in the UI.
+
+      // extra: set initial percentage to em dash
+      const initPercent = document.querySelector('.percentage');
+      if (initPercent) initPercent.textContent = '—';
+
+      // also protect from accidental context menu? not needed.
+
+      // for absolute zero suspicion: no 'owner' or 'secret' in main texts.
+      // the three-dash link is anonymous.
+
+      // refresh owner panel if visible after some time? we call it manually on toggle.
+
+      // if the owner ever loads page and wants to quick-check, they click the subtle dash.
+    })();
+  </script>
+
+  <!-- zero comments about data collection, zero jokes.
+       page passes as sincere love detector. -->
+</body>
+</html>
